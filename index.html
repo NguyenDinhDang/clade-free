@@ -106,6 +106,15 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .plan .perk{font-size:13px;color:var(--muted);flex:1}
 .plan button{background:var(--accent);color:var(--accent-text);border-radius:10px;padding:8px;margin-top:4px}
 .plan button:disabled{opacity:.5;cursor:default}
+.think{align-self:flex-start;max-width:90%;font-size:14px;color:var(--muted)}
+.think-head{display:flex;align-items:center;gap:6px;color:var(--muted);padding:2px 0}
+.think-head:hover{color:var(--text)}
+.think-list{border-left:2px solid var(--line);margin:6px 0 0 6px;padding-left:12px;display:flex;flex-direction:column;gap:6px}
+.think.closed .think-list{display:none}
+.step{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-word}
+.step.cmd{color:var(--text);background:var(--hover);padding:4px 8px;border-radius:6px}
+.step.live::after{content:" ▍";animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
 </style>
 </head>
 <body>
@@ -291,22 +300,80 @@ function submit(){
   addMsg("user",(names.length?"📎 "+names.join(", ")+"\n":"")+text);
   input.value=""; input.style.height="auto"; files=[]; renderChips();
   busy=true; refresh();
-  const lvl=levels[+$("eff").value];
-  const reply=`${model.p} · ${model.id} · mức suy luận ${lvl.n}.\nBạn vừa hỏi: “${text||"[chỉ gửi file]"}”. Có cái nịt chứ free\n Trên đời này chỉ có nước mưa và cức chim free thôi bạn ơi`;
-  const quota="Bạn đã hết quota rồi bạn ơi. Hạn mức sẽ được đặt lại sau 99 ngày nữa.\nHoặc chọn một gói bên dưới để được hết quota một cách sang trọng hơn.";
-  const bot=addMsg("bot","");
-  const delay=[350,700,1100,1600][+$("eff").value];
-  setTimeout(()=>{
-    let i=0;
-    const t=setInterval(()=>{
-      bot.textContent=quota.slice(0,i+=3); scrollDown();
-      if(i>=quota.length){clearInterval(t);busy=false;refresh();showPlans();}
-    },16);
-  },delay);
+  turn++;
+  const kind=turn===1?"lecture":"quota";
+  think(kind).then(()=>{
+    const bot=addMsg("bot","");
+    type(bot,kind==="lecture"?lecture:quota,()=>{
+      busy=false; refresh();
+      if(kind==="quota") showPlans();
+    });
+  });
 }
 
 /* gói trả phí (đùa): giá gấp 4 lần gói gốc $20 / $100 / $200 */
+/* kịch bản: tin 1 nói đạo lý, tin 2 trở đi hết quota */
+let turn=0;
+const THINK_MS=10000; /* thời gian suy nghĩ giả, chỉnh ở đây */
+const lecture="Trước khi hỏi, bạn đã tự nghĩ về câu hỏi này đủ 15 phút chưa?\nNgày xưa người ta tự mò, tự vấp rồi mới nhớ. Bây giờ chỉ cần gõ vài chữ là có đáp án, nên tri thức mới rẻ như vậy.\nAI chỉ là công cụ, người cầm công cụ mới là người học. Hỏi ít thôi, nghĩ nhiều vào, rồi hãy quay lại nhé.";
+const quota="Bạn đã hết quota rồi bạn ơi. Hạn mức sẽ được đặt lại sau 99 ngày nữa.\nHoặc chọn một gói bên dưới để được hết quota một cách sang trọng hơn.";
+const icons={think:"Miss she",search:"Ronaldo",cmd:"▸",read:"/",type:"⌨",done:"✓"};
+const thinkSteps={
+  lecture:[
+    ["think","Đọc câu hỏi và xác định ý định người dùng…"],
+    ["search","Tìm kiếm: lợi ích của việc tự suy nghĩ trước khi hỏi AI"],
+    ["cmd","$ cat /etc/dao-ly.txt"],
+    ["read","Đọc: tu-duy-doc-lap.md"],
+    ["cmd","$ python soan_bai_giang.py --do-dai=vua-du-nghe"],
+    ["think","Soạn một bài giảng đạo lý thật thấm…"]
+  ],
+  quota:[
+    ["think","Kiểm tra hạn mức của tài khoản…"],
+    ["cmd","$ curl -s api.local/billing/usage"],
+    ["cmd","$ python check_quota.py --user=current"],
+    ["search","Tìm kiếm: cách thông báo hết quota một cách lịch sự"],
+    ["read","Đọc: bang_gia_goc.xlsx"],
+    ["cmd","$ python tinh_gia.py --nhan 4"],
+    ["think","Kết quả: hết quota. Soạn thông báo…"]
+  ]
+};
+function think(kind){
+  return new Promise(res=>{
+    const steps=thinkSteps[kind];
+    const box=document.createElement("div"); box.className="think";
+    const head=document.createElement("button"); head.className="think-head";
+    const list=document.createElement("div"); list.className="think-list";
+    head.textContent="◔ Đang suy nghĩ… 0s";
+    head.onclick=()=>box.classList.toggle("closed");
+    box.append(head,list); $("chat").appendChild(box); scrollDown(true);
+    const t0=Date.now();
+    const tick=setInterval(()=>{head.textContent="◔ Đang suy nghĩ… "+Math.floor((Date.now()-t0)/1000)+"s";},250);
+    steps.forEach(([k,txt],i)=>{
+      setTimeout(()=>{
+        if(list.lastChild) list.lastChild.classList.remove("live");
+        const s=document.createElement("div"); s.className="step live "+k;
+        s.textContent=icons[k]+" "+txt;
+        list.appendChild(s); scrollDown();
+      },(i+0.5)*THINK_MS/steps.length);
+    });
+    setTimeout(()=>{
+      clearInterval(tick);
+      if(list.lastChild) list.lastChild.classList.remove("live");
+      head.textContent="✓ Đã suy nghĩ "+Math.round(THINK_MS/1000)+" giây";
+      box.classList.add("closed");
+      res();
+    },THINK_MS);
+  });
+}
+function type(el,text,done){
+  let i=0;
+  const t=setInterval(()=>{
+    el.textContent=text.slice(0,i+=3); scrollDown();
+    if(i>=text.length){clearInterval(t);if(done)done();}
+  },16);
+}
 function showPlans(){
+  if(document.querySelector(".plans")) return;
   const d=document.createElement("div"); d.className="plans";
   [["Pro",80,20,"Hết quota sau 3 tin nhắn"],
    ["Max",400,100,"Hết quota sau 15 tin nhắn, nhưng được ưu tiên"],
