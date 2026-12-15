@@ -30,20 +30,39 @@ html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;height:100%;background:var(--bg);color:var(--text);
   font:16px/1.6 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.app{height:100%;display:flex;flex-direction:column}
+.app{height:100%;display:flex}
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
 .brand{font-family:Georgia,"Times New Roman",serif;font-size:20px}
 .icon-btn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+aside{width:260px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px 8px}
+aside .brand{padding:4px 10px 14px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;cursor:pointer}
+.nav:hover,.r:hover{background:var(--hover)}
+.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tag{margin-left:auto;font-size:11px;color:var(--accent)}
+.s-label{font-size:12px;color:var(--muted);padding:18px 10px 6px}
+.recent{flex:1;overflow-y:auto}
+.r{padding:7px 10px;border-radius:8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);cursor:pointer}
+.r.on{background:var(--hover);color:var(--text)}
+.user{display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--line);font-size:14px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;font-size:13px}
+.user small{display:block;color:var(--muted);font-size:12px;line-height:1.2}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr{display:flex;align-items:center;gap:6px}
+@media (max-width:800px){aside{display:none}}
 .icon-btn:hover{background:var(--hover);color:var(--text)}
-main{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:0 16px}
-.hero{margin:auto 0;text-align:center;padding:24px 0}
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px}
+.chatting main{justify-content:flex-start}
+.chatting .chat{flex:1}
+.hero{text-align:center;padding:0 0 24px}
 .hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(28px,5vw,42px);margin:0 0 8px}
 .hero p{margin:0;color:var(--muted)}
 .chat{width:100%;max-width:720px;display:none;flex-direction:column;gap:18px;padding:12px 0 24px}
 .msg{max-width:90%;white-space:pre-wrap;word-wrap:break-word}
 .msg.user{align-self:flex-end;background:var(--user);padding:10px 14px;border-radius:16px}
 .msg.bot{align-self:flex-start}
-.composer-wrap{width:100%;max-width:720px;padding:0 0 20px;margin:0 auto}
+.composer-wrap{width:100%;max-width:720px;padding:20px 0 16px;margin:0 auto;position:sticky;bottom:0;background:linear-gradient(to bottom,transparent,var(--bg) 20px)}
 .composer{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px;
   box-shadow:0 2px 12px rgba(0,0,0,.06)}
 .composer:focus-within{border-color:var(--muted)}
@@ -78,18 +97,50 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
 .eff-desc{font-size:12px;color:var(--muted);margin-top:8px}
 .note{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;width:100%}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.plan b{font-size:15px}
+.plan .price{font-size:26px;font-family:Georgia,"Times New Roman",serif}
+.plan .price small{font-size:12px;color:var(--muted);font-family:inherit}
+.plan .x4{font-size:12px;color:var(--accent)}
+.plan .perk{font-size:13px;color:var(--muted);flex:1}
+.plan button{background:var(--accent);color:var(--accent-text);border-radius:10px;padding:8px;margin-top:4px}
+.plan button:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
 <div class="app">
-  <header>
+  <aside>
     <div class="brand">✻ Trợ lý học tập</div>
-    <button class="icon-btn" id="theme" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện">◐</button>
+    <div class="nav"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Trò chuyện mới</div>
+    <div class="nav"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Tìm kiếm</div>
+    <div class="nav"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Dự án</div>
+    <div class="nav"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 5l4 15"/></svg>Thư viện</div>
+    <div class="nav"><svg class="ic" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg>Code<span class="tag">Nâng cấp</span></div>
+    <div class="nav"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 5-5 1 2-5z"/></svg>Khám phá<span class="tag">Beta</span></div>
+    <div class="nav"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg>Plugin</div>
+    <div class="s-label">Gần đây</div>
+    <div class="recent">
+      <div class="r on">Cuộc trò chuyện mới</div>
+      <div class="r">Tóm tắt chương 4 thống kê</div>
+      <div class="r">Giải thích thuật toán DFS</div>
+      <div class="r">Ôn tập Docker cơ bản</div>
+      <div class="r">Lên kế hoạch học tuần này</div>
+    </div>
+    <div class="user"><span class="av">K</span><div>Khách<small>Miễn phí</small></div></div>
+  </aside>
+  <div class="col">
+  <header>
+    <div class="title" id="title">Cuộc trò chuyện mới</div>
+    <div class="hr">
+      <button class="pill">Chia sẻ</button>
+      <button class="icon-btn" id="theme" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện">◐</button>
+    </div>
   </header>
 
   <main id="main">
     <div class="hero" id="hero">
-      <h1>Hôm nay bạn muốn học gì?</h1>
+      <h1><span style="color:var(--accent)">✻</span> Hôm nay bạn muốn học gì?</h1>
       <p>Chọn model, đính kèm tài liệu và bắt đầu trò chuyện.</p>
     </div>
     <div class="chat" id="chat"></div>
@@ -123,6 +174,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
       <div class="note">Giao diện mẫu, phản hồi được mô phỏng ngay trên trình duyệt.</div>
     </div>
   </main>
+  </div>
 </div>
 
 <script>
@@ -234,20 +286,38 @@ function submit(){
   const text=input.value.trim();
   const names=files.map(f=>f.name);
   $("hero").style.display="none"; $("chat").style.display="flex";
+  document.body.classList.add("chatting");
+  $("title").textContent=(text||names[0]||"Cuộc trò chuyện").slice(0,40);
   addMsg("user",(names.length?"📎 "+names.join(", ")+"\n":"")+text);
   input.value=""; input.style.height="auto"; files=[]; renderChips();
   busy=true; refresh();
   const lvl=levels[+$("eff").value];
-  const reply=`${model.p} · ${model.id} · mức suy luận ${lvl.n}.\ncó cái nịt chứ free`;
+  const reply=`${model.p} · ${model.id} · mức suy luận ${lvl.n}.\nBạn vừa hỏi: “${text||"[chỉ gửi file]"}”. Có cái nịt chứ free\n Trên đời này chỉ có nước mưa và cức chim free thôi bạn ơi`;
+  const quota="Bạn đã hết quota rồi bạn ơi. Hạn mức sẽ được đặt lại sau 99 ngày nữa.\nHoặc chọn một gói bên dưới để được hết quota một cách sang trọng hơn.";
   const bot=addMsg("bot","");
   const delay=[350,700,1100,1600][+$("eff").value];
   setTimeout(()=>{
     let i=0;
     const t=setInterval(()=>{
-      bot.textContent=reply.slice(0,i+=3); scrollDown();
-      if(i>=reply.length){clearInterval(t);busy=false;refresh();}
+      bot.textContent=quota.slice(0,i+=3); scrollDown();
+      if(i>=quota.length){clearInterval(t);busy=false;refresh();showPlans();}
     },16);
   },delay);
+}
+
+/* gói trả phí (đùa): giá gấp 4 lần gói gốc $20 / $100 / $200 */
+function showPlans(){
+  const d=document.createElement("div"); d.className="plans";
+  [["Pro",80,20,"Hết quota sau 3 tin nhắn"],
+   ["Max",400,100,"Hết quota sau 15 tin nhắn, nhưng được ưu tiên"],
+   ["Ultra",800,200,"Vẫn hết quota, nhưng có huy hiệu lấp lánh"]].forEach(([n,p,o,perk])=>{
+    const c=document.createElement("div"); c.className="plan";
+    c.innerHTML=`<b>${n}</b><div class="price">$${p}<small>/tháng</small></div><div class="x4">Gấp 4 lần giá gốc ($${o})</div><div class="perk">${perk}</div>`;
+    const b=document.createElement("button"); b.textContent="Nâng cấp";
+    b.onclick=()=>{b.textContent="Hết quota thanh toán"; b.disabled=true;};
+    c.appendChild(b); d.appendChild(c);
+  });
+  $("chat").appendChild(d); scrollDown(true);
 }
 
 /* theme */
