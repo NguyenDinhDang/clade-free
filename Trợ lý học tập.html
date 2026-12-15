@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trợ lý học tập</title>
+<meta name="claude:search" content="Trang landing giao diện chat AI đơn giản bằng HTML, CSS, JS thuần. Có ô nhập tin nhắn, nút đính kèm file, chọn model và thanh kéo mức suy luận (hiệu năng) giống Codex. Giao diện tông kem ấm, hỗ trợ sáng và tối, phản hồi được mô phỏng cục bộ.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#f5f1ea; --surface:#fffdf9; --text:#2b2824; --muted:#8a8378; --line:#e2dccf;
+  --accent:#c96442; --accent-text:#fff; --hover:#efe9dd; --user:#ece5d8;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1f1d1a; --surface:#2a2724; --text:#ece7df; --muted:#9b948a; --line:#3a3631;
+    --accent:#d97757; --accent-text:#1f1d1a; --hover:#34302c; --user:#34302c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1f1d1a; --surface:#2a2724; --text:#ece7df; --muted:#9b948a; --line:#3a3631;
+  --accent:#d97757; --accent-text:#1f1d1a; --hover:#34302c; --user:#34302c;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:16px/1.6 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{height:100%;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
+.brand{font-family:Georgia,"Times New Roman",serif;font-size:20px}
+.icon-btn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+main{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:0 16px}
+.hero{margin:auto 0;text-align:center;padding:24px 0}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(28px,5vw,42px);margin:0 0 8px}
+.hero p{margin:0;color:var(--muted)}
+.chat{width:100%;max-width:720px;display:none;flex-direction:column;gap:18px;padding:12px 0 24px}
+.msg{max-width:90%;white-space:pre-wrap;word-wrap:break-word}
+.msg.user{align-self:flex-end;background:var(--user);padding:10px 14px;border-radius:16px}
+.msg.bot{align-self:flex-start}
+.composer-wrap{width:100%;max-width:720px;padding:0 0 20px;margin:0 auto}
+.composer{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px;
+  box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.composer:focus-within{border-color:var(--muted)}
+textarea{width:100%;border:0;outline:0;resize:none;background:transparent;color:var(--text);
+  font:inherit;max-height:200px;padding:4px 6px}
+textarea::placeholder{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 6px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--hover);border-radius:8px;padding:3px 8px;font-size:13px;max-width:200px}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button{color:var(--muted);line-height:1}
+.bar{display:flex;align-items:center;gap:4px;margin-top:6px}
+.spacer{flex:1}
+.pill{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;color:var(--muted);font-size:14px}
+.pill:hover,.pill.open{background:var(--hover);color:var(--text)}
+.send{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-text);display:grid;place-items:center}
+.send:disabled{opacity:.35;cursor:default}
+.pop-anchor{position:relative}
+.pop{position:absolute;bottom:calc(100% + 8px);right:0;min-width:240px;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:8px;box-shadow:0 8px 28px rgba(0,0,0,.14);display:none;z-index:5}
+.pop.show{display:block}
+.pop.left{left:0;right:auto}
+#modelPop{width:280px;max-height:min(420px,60vh);overflow-y:auto}
+.grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 10px 4px}
+.opt{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px}
+.opt:hover{background:var(--hover)}
+.opt small{display:block;color:var(--muted);font-size:12px}
+.opt.sel::after{content:"✓";float:right;color:var(--accent)}
+.eff{padding:8px 10px 6px;width:260px}
+.eff-top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px}
+.eff-top b{color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.eff-desc{font-size:12px;color:var(--muted);margin-top:8px}
+.note{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">✻ Trợ lý học tập</div>
+    <button class="icon-btn" id="theme" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện">◐</button>
+  </header>
+
+  <main id="main">
+    <div class="hero" id="hero">
+      <h1>Hôm nay bạn muốn học gì?</h1>
+      <p>Chọn model, đính kèm tài liệu và bắt đầu trò chuyện.</p>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="composer-wrap">
+      <div class="composer">
+        <div class="chips" id="chips"></div>
+        <textarea id="input" rows="1" placeholder="Nhập câu hỏi của bạn…"></textarea>
+        <div class="bar">
+          <button class="icon-btn" id="attach" title="Đính kèm file" aria-label="Đính kèm file">＋</button>
+          <input type="file" id="file" multiple hidden>
+          <div class="spacer"></div>
+
+          <div class="pop-anchor">
+            <button class="pill" id="effBtn"><span>⚡</span><span id="effLabel">Trung bình</span></button>
+            <div class="pop eff" id="effPop">
+              <div class="eff-top"><span>Mức suy luận</span><b id="effName">Trung bình</b></div>
+              <input type="range" id="eff" min="0" max="3" step="1" value="1">
+              <div class="ticks"><span>Thấp</span><span>TB</span><span>Cao</span><span>Rất cao</span></div>
+              <div class="eff-desc" id="effDesc"></div>
+            </div>
+          </div>
+
+          <div class="pop-anchor">
+            <button class="pill" id="modelBtn"><span id="modelLabel">Claude Sonnet 5.5</span><span>▾</span></button>
+            <div class="pop" id="modelPop"></div>
+          </div>
+
+          <button class="send" id="send" disabled aria-label="Gửi">↑</button>
+        </div>
+      </div>
+      <div class="note">Giao diện mẫu, phản hồi được mô phỏng ngay trên trình duyệt.</div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* id = tên model gửi lên API của từng nhà cung cấp */
+const models=[
+  {p:"Anthropic",id:"claude-fable-5-2",name:"Claude Fable 5.2",desc:"Mạnh nhất, tác vụ khó"},
+  {p:"Anthropic",id:"claude-opus-5-5",name:"Claude Opus 5.5",desc:"Lập luận và code chuyên sâu"},
+  {p:"Anthropic",id:"claude-sonnet-5-5",name:"Claude Sonnet 5.5",desc:"Cân bằng tốc độ và chất lượng"},
+  {p:"Anthropic",id:"claude-haiku-5-5",name:"Claude Haiku 5.5",desc:"Nhanh, rẻ"},
+  {p:"OpenAI",id:"gpt-6.3-astra",name:"GPT-6.3 Astra",desc:"Flagship cho việc khó nhất nhất nhất"},
+  {p:"OpenAI",id:"gpt-6.2-astra",name:"GPT-6.2 Astra",desc:"Flagship cho việc khó nhất"},
+  {p:"OpenAI",id:"gpt-6.2-sol",name:"GPT-6.2 Sol",desc:"Dùng hằng ngày, giá tốt"},
+  {p:"OpenAI",id:"gpt-6.1-terra",name:"GPT-6.1 Terra",desc:"Nhanh, nhẹ"},
+  {p:"OpenAI",id:"gpt-6-luna",name:"GPT-6 Luna",desc:"Nhỏ nhất, rẻ nhất"},
+  {p:"Google",id:"gemini-4-carbon",name:"Gemini 4 Carbon",desc:"Suy luận mạnh nhất"},
+  {p:"Google",id:"gemini-4-neon",name:"Gemini 4 Neon",desc:"Suy luận frontier"},
+  {p:"Google",id:"gemini-4-argon",name:"Gemini 4 Argon",desc:"Frontier, tiết kiệm token"},
+  {p:"Google",id:"gemini-4-hydrogen",name:"Gemini 4 Hydrogen",desc:"Nhanh, chi phí thấp"},
+  {p:"DeepSeek",id:"deepseek-v4-pro",name:"DeepSeek V4 Pro",desc:"Bản mạnh, mã nguồn mở"},
+  {p:"DeepSeek",id:"deepseek-flash",name:"DeepSeek V4.1 Flash",desc:"Nhanh, đa phương thức"},
+  {p:"Moonshot",id:"kimi-k3",name:"Kimi K3",desc:"Ngữ cảnh 1M, code dài hơi"},
+  {p:"Moonshot",id:"kimi-k2.7-code",name:"Kimi K2.7 Code",desc:"Chuyên cho lập trình"}
+];
+const levels=[
+  {n:"Thấp",d:"Phản hồi nhanh nhất, ít suy nghĩ."},
+  {n:"Trung bình",d:"Cân bằng giữa tốc độ và chất lượng."},
+  {n:"Cao",d:"Suy nghĩ kỹ hơn cho bài toán khó."},
+  {n:"Rất cao",d:"Tối đa độ sâu, tốn thời gian và token."}
+];
+let model=models[2], files=[], busy=false;
+const $=id=>document.getElementById(id);
+const input=$("input"), send=$("send");
+
+/* popovers */
+function toggle(pop,btn){
+  const open=!pop.classList.contains("show");
+  closeAll();
+  if(open){pop.classList.add("show");btn.classList.add("open");}
+}
+function closeAll(){
+  document.querySelectorAll(".pop").forEach(p=>p.classList.remove("show"));
+  document.querySelectorAll(".pill").forEach(b=>b.classList.remove("open"));
+}
+document.addEventListener("click",e=>{ if(!e.target.closest(".pop-anchor")) closeAll(); });
+$("modelBtn").onclick=()=>toggle($("modelPop"),$("modelBtn"));
+$("effBtn").onclick=()=>toggle($("effPop"),$("effBtn"));
+
+/* model list */
+function renderModels(){
+  $("modelPop").innerHTML="";
+  let last="";
+  models.forEach(m=>{
+    if(m.p!==last){
+      last=m.p;
+      const g=document.createElement("div"); g.className="grp"; g.textContent=m.p;
+      $("modelPop").appendChild(g);
+    }
+    const b=document.createElement("button");
+    b.className="opt"+(m.id===model.id?" sel":"");
+    b.innerHTML=`${m.name}<small>${m.desc}</small>`;
+    b.onclick=()=>{model=m;$("modelLabel").textContent=m.name;renderModels();closeAll();};
+    $("modelPop").appendChild(b);
+  });
+}
+renderModels();
+
+/* effort slider */
+function updEff(){
+  const l=levels[+$("eff").value];
+  $("effLabel").textContent=l.n; $("effName").textContent=l.n; $("effDesc").textContent=l.d;
+}
+$("eff").oninput=updEff; updEff();
+
+/* files */
+$("attach").onclick=()=>$("file").click();
+$("file").onchange=e=>{ files.push(...e.target.files); e.target.value=""; renderChips(); };
+function renderChips(){
+  $("chips").innerHTML="";
+  files.forEach((f,i)=>{
+    const c=document.createElement("div"); c.className="chip";
+    const s=document.createElement("span"); s.textContent="📄 "+f.name;
+    const x=document.createElement("button"); x.textContent="×"; x.setAttribute("aria-label","Xóa file");
+    x.onclick=()=>{files.splice(i,1);renderChips();};
+    c.append(s,x); $("chips").appendChild(c);
+  });
+  refresh();
+}
+
+/* input */
+function refresh(){ send.disabled=busy||(!input.value.trim()&&!files.length); }
+input.addEventListener("input",()=>{
+  input.style.height="auto"; input.style.height=Math.min(input.scrollHeight,200)+"px"; refresh();
+});
+input.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!send.disabled)submit();}
+});
+send.onclick=submit;
+
+/* chat */
+function addMsg(role,text){
+  const d=document.createElement("div"); d.className="msg "+role; d.textContent=text;
+  $("chat").appendChild(d); scrollDown(true); return d;
+}
+function scrollDown(force){
+  const m=$("main");
+  if(force||m.scrollHeight-m.scrollTop-m.clientHeight<120) m.scrollTop=m.scrollHeight;
+}
+function submit(){
+  const text=input.value.trim();
+  const names=files.map(f=>f.name);
+  $("hero").style.display="none"; $("chat").style.display="flex";
+  addMsg("user",(names.length?"📎 "+names.join(", ")+"\n":"")+text);
+  input.value=""; input.style.height="auto"; files=[]; renderChips();
+  busy=true; refresh();
+  const lvl=levels[+$("eff").value];
+  const reply=`${model.p} · ${model.id} · mức suy luận ${lvl.n}.\ncó cái nịt chứ free`;
+  const bot=addMsg("bot","");
+  const delay=[350,700,1100,1600][+$("eff").value];
+  setTimeout(()=>{
+    let i=0;
+    const t=setInterval(()=>{
+      bot.textContent=reply.slice(0,i+=3); scrollDown();
+      if(i>=reply.length){clearInterval(t);busy=false;refresh();}
+    },16);
+  },delay);
+}
+
+/* theme */
+$("theme").onclick=()=>{
+  const r=document.documentElement;
+  const dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme=dark?"light":"dark";
+};
+</script>
+</body>
+</html>
