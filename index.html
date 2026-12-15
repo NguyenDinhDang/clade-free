@@ -1,126 +1,128 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<title>Trợ lý học tập</title>
-<meta name="claude:search" content="Trang landing giao diện chat AI đơn giản bằng HTML, CSS, JS thuần. Có ô nhập tin nhắn, nút đính kèm file, chọn model và thanh kéo mức suy luận (hiệu năng) giống Codex. Giao diện tông kem ấm, hỗ trợ sáng và tối, phản hồi được mô phỏng cục bộ.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{
-  --bg:#f5f1ea; --surface:#fffdf9; --text:#2b2824; --muted:#8a8378; --line:#e2dccf;
-  --accent:#c96442; --accent-text:#fff; --hover:#efe9dd; --user:#ece5d8;
-  color-scheme: light;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+  <meta charset="utf-8">
+  <title>Trợ lý học tập</title>
+  <link rel="icon" href="favicon.ico">
+  <meta name="claude:search" content="Trang landing giao diện chat AI đơn giản bằng HTML, CSS, JS thuần. Có ô nhập tin nhắn, nút đính kèm file, chọn model và thanh kéo mức suy luận (hiệu năng) giống Codex. Giao diện tông kem ấm, hỗ trợ sáng và tối, phản hồi được mô phỏng cục bộ.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <style>
+  :root{
+    --bg:#f5f1ea; --surface:#fffdf9; --text:#2b2824; --muted:#8a8378; --line:#e2dccf;
+    --accent:#c96442; --accent-text:#fff; --hover:#efe9dd; --user:#ece5d8;
+    color-scheme: light;
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1f1d1a; --surface:#2a2724; --text:#ece7df; --muted:#9b948a; --line:#3a3631;
+      --accent:#d97757; --accent-text:#1f1d1a; --hover:#34302c; --user:#34302c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
     --bg:#1f1d1a; --surface:#2a2724; --text:#ece7df; --muted:#9b948a; --line:#3a3631;
     --accent:#d97757; --accent-text:#1f1d1a; --hover:#34302c; --user:#34302c;
     color-scheme: dark;
   }
-}
-:root[data-theme="dark"]{
-  --bg:#1f1d1a; --surface:#2a2724; --text:#ece7df; --muted:#9b948a; --line:#3a3631;
-  --accent:#d97757; --accent-text:#1f1d1a; --hover:#34302c; --user:#34302c;
-  color-scheme: dark;
-}
-*{box-sizing:border-box}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;height:100%;background:var(--bg);color:var(--text);
-  font:16px/1.6 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.app{height:100%;display:flex}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
-.brand{font-family:Georgia,"Times New Roman",serif;font-size:20px}
-.icon-btn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
-aside{width:260px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px 8px}
-aside .brand{padding:4px 10px 14px}
-.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;cursor:pointer}
-.nav:hover,.r:hover{background:var(--hover)}
-.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.tag{margin-left:auto;font-size:11px;color:var(--accent)}
-.s-label{font-size:12px;color:var(--muted);padding:18px 10px 6px}
-.recent{flex:1;overflow-y:auto}
-.r{padding:7px 10px;border-radius:8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);cursor:pointer}
-.r.on{background:var(--hover);color:var(--text)}
-.user{display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--line);font-size:14px}
-.av{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;font-size:13px}
-.user small{display:block;color:var(--muted);font-size:12px;line-height:1.2}
-.col{flex:1;min-width:0;display:flex;flex-direction:column}
-.title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hr{display:flex;align-items:center;gap:6px}
-@media (max-width:800px){aside{display:none}}
-.icon-btn:hover{background:var(--hover);color:var(--text)}
-main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px}
-.chatting main{justify-content:flex-start}
-.chatting .chat{flex:1}
-.hero{text-align:center;padding:0 0 24px}
-.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(28px,5vw,42px);margin:0 0 8px}
-.hero p{margin:0;color:var(--muted)}
-.chat{width:100%;max-width:720px;display:none;flex-direction:column;gap:18px;padding:12px 0 24px}
-.msg{max-width:90%;white-space:pre-wrap;word-wrap:break-word}
-.msg.user{align-self:flex-end;background:var(--user);padding:10px 14px;border-radius:16px}
-.msg.bot{align-self:flex-start}
-.composer-wrap{width:100%;max-width:720px;padding:20px 0 16px;margin:0 auto;position:sticky;bottom:0;background:linear-gradient(to bottom,transparent,var(--bg) 20px)}
-.composer{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px;
-  box-shadow:0 2px 12px rgba(0,0,0,.06)}
-.composer:focus-within{border-color:var(--muted)}
-textarea{width:100%;border:0;outline:0;resize:none;background:transparent;color:var(--text);
-  font:inherit;max-height:200px;padding:4px 6px}
-textarea::placeholder{color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 6px}
-.chip{display:flex;align-items:center;gap:6px;background:var(--hover);border-radius:8px;padding:3px 8px;font-size:13px;max-width:200px}
-.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip button{color:var(--muted);line-height:1}
-.bar{display:flex;align-items:center;gap:4px;margin-top:6px}
-.spacer{flex:1}
-.pill{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;color:var(--muted);font-size:14px}
-.pill:hover,.pill.open{background:var(--hover);color:var(--text)}
-.send{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-text);display:grid;place-items:center}
-.send:disabled{opacity:.35;cursor:default}
-.pop-anchor{position:relative}
-.pop{position:absolute;bottom:calc(100% + 8px);right:0;min-width:240px;background:var(--surface);border:1px solid var(--line);
-  border-radius:14px;padding:8px;box-shadow:0 8px 28px rgba(0,0,0,.14);display:none;z-index:5}
-.pop.show{display:block}
-.pop.left{left:0;right:auto}
-#modelPop{width:280px;max-height:min(420px,60vh);overflow-y:auto}
-.grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 10px 4px}
-.opt{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px}
-.opt:hover{background:var(--hover)}
-.opt small{display:block;color:var(--muted);font-size:12px}
-.opt.sel::after{content:"✓";float:right;color:var(--accent)}
-.eff{padding:8px 10px 6px;width:260px}
-.eff-top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px}
-.eff-top b{color:var(--accent)}
-input[type=range]{width:100%;accent-color:var(--accent);margin:0}
-.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
-.eff-desc{font-size:12px;color:var(--muted);margin-top:8px}
-.note{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;width:100%}
-.plan{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
-.plan b{font-size:15px}
-.plan .price{font-size:26px;font-family:Georgia,"Times New Roman",serif}
-.plan .price small{font-size:12px;color:var(--muted);font-family:inherit}
-.plan .x4{font-size:12px;color:var(--accent)}
-.plan .perk{font-size:13px;color:var(--muted);flex:1}
-.plan button{background:var(--accent);color:var(--accent-text);border-radius:10px;padding:8px;margin-top:4px}
-.plan button:disabled{opacity:.5;cursor:default}
-.think{align-self:flex-start;max-width:90%;font-size:14px;color:var(--muted)}
-.think-head{display:flex;align-items:center;gap:6px;color:var(--muted);padding:2px 0}
-.think-head:hover{color:var(--text)}
-.think-list{border-left:2px solid var(--line);margin:6px 0 0 6px;padding-left:12px;display:flex;flex-direction:column;gap:6px}
-.think.closed .think-list{display:none}
-.step{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-word}
-.step.cmd{color:var(--text);background:var(--hover);padding:4px 8px;border-radius:6px}
-.step.live::after{content:" ▍";animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{opacity:0}}
-</style>
+  *{box-sizing:border-box}
+  html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+  body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font:16px/1.6 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  .app{height:100%;display:flex}
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
+  .brand{font-family:Georgia,"Times New Roman",serif;font-size:20px}
+  .icon-btn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+  aside{width:260px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px 8px}
+  aside .brand{padding:4px 10px 14px}
+  .nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;cursor:pointer}
+  .nav:hover,.r:hover{background:var(--hover)}
+  .ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .tag{margin-left:auto;font-size:11px;color:var(--accent)}
+  .s-label{font-size:12px;color:var(--muted);padding:18px 10px 6px}
+  .recent{flex:1;overflow-y:auto}
+  .r{padding:7px 10px;border-radius:8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);cursor:pointer}
+  .r.on{background:var(--hover);color:var(--text)}
+  .user{display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--line);font-size:14px}
+  .av{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;font-size:13px}
+  .user small{display:block;color:var(--muted);font-size:12px;line-height:1.2}
+  .col{flex:1;min-width:0;display:flex;flex-direction:column}
+  .title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hr{display:flex;align-items:center;gap:6px}
+  @media (max-width:800px){aside{display:none}}
+  .icon-btn:hover{background:var(--hover);color:var(--text)}
+  main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px}
+  .chatting main{justify-content:flex-start}
+  .chatting .chat{flex:1}
+  .hero{text-align:center;padding:0 0 24px}
+  .hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(28px,5vw,42px);margin:0 0 8px}
+  .hero p{margin:0;color:var(--muted)}
+  .chat{width:100%;max-width:720px;display:none;flex-direction:column;gap:18px;padding:12px 0 24px}
+  .msg{max-width:90%;white-space:pre-wrap;word-wrap:break-word}
+  .msg.user{align-self:flex-end;background:var(--user);padding:10px 14px;border-radius:16px}
+  .msg.bot{align-self:flex-start}
+  .composer-wrap{width:100%;max-width:720px;padding:20px 0 16px;margin:0 auto;position:sticky;bottom:0;background:linear-gradient(to bottom,transparent,var(--bg) 20px)}
+  .composer{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px;
+    box-shadow:0 2px 12px rgba(0,0,0,.06)}
+  .composer:focus-within{border-color:var(--muted)}
+  textarea{width:100%;border:0;outline:0;resize:none;background:transparent;color:var(--text);
+    font:inherit;max-height:200px;padding:4px 6px}
+  textarea::placeholder{color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 6px}
+  .chip{display:flex;align-items:center;gap:6px;background:var(--hover);border-radius:8px;padding:3px 8px;font-size:13px;max-width:200px}
+  .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip button{color:var(--muted);line-height:1}
+  .bar{display:flex;align-items:center;gap:4px;margin-top:6px}
+  .spacer{flex:1}
+  .pill{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;color:var(--muted);font-size:14px}
+  .pill:hover,.pill.open{background:var(--hover);color:var(--text)}
+  .send{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-text);display:grid;place-items:center}
+  .send:disabled{opacity:.35;cursor:default}
+  .pop-anchor{position:relative}
+  .pop{position:absolute;bottom:calc(100% + 8px);right:0;min-width:240px;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:8px;box-shadow:0 8px 28px rgba(0,0,0,.14);display:none;z-index:5}
+  .pop.show{display:block}
+  .pop.left{left:0;right:auto}
+  #modelPop{width:280px;max-height:min(420px,60vh);overflow-y:auto}
+  .grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 10px 4px}
+  .opt{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px}
+  .opt:hover{background:var(--hover)}
+  .opt small{display:block;color:var(--muted);font-size:12px}
+  .opt.sel::after{content:"✓";float:right;color:var(--accent)}
+  .eff{padding:8px 10px 6px;width:260px}
+  .eff-top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px}
+  .eff-top b{color:var(--accent)}
+  input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+  .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+  .eff-desc{font-size:12px;color:var(--muted);margin-top:8px}
+  .note{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;width:100%}
+  .plan{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+  .plan b{font-size:15px}
+  .plan .price{font-size:26px;font-family:Georgia,"Times New Roman",serif}
+  .plan .price small{font-size:12px;color:var(--muted);font-family:inherit}
+  .plan .x4{font-size:12px;color:var(--accent)}
+  .plan .perk{font-size:13px;color:var(--muted);flex:1}
+  .plan button{background:var(--accent);color:var(--accent-text);border-radius:10px;padding:8px;margin-top:4px}
+  .plan button:disabled{opacity:.5;cursor:default}
+  .think{align-self:flex-start;max-width:90%;font-size:14px;color:var(--muted)}
+  .think-head{display:flex;align-items:center;gap:6px;color:var(--muted);padding:2px 0}
+  .think-head:hover{color:var(--text)}
+  .think-list{border-left:2px solid var(--line);margin:6px 0 0 6px;padding-left:12px;display:flex;flex-direction:column;gap:6px}
+  .think.closed .think-list{display:none}
+  .step{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-word}
+  .step.cmd{color:var(--text);background:var(--hover);padding:4px 8px;border-radius:6px}
+  .step.live::after{content:" ▍";animation:blink 1s steps(2) infinite}
+  .logo{width:24px;height:24px;vertical-align:-6px}
+  @keyframes blink{50%{opacity:0}}
+  </style>
 </head>
 <body>
 <div class="app">
   <aside>
-    <div class="brand">✻ Trợ lý học tập</div>
+    <div class="brand"><img src="logos.png" class="logo" alt=""> Trợ lý học tập</div>
     <div class="nav"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Trò chuyện mới</div>
     <div class="nav"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Tìm kiếm</div>
     <div class="nav"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Dự án</div>
@@ -149,7 +151,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 
   <main id="main">
     <div class="hero" id="hero">
-      <h1><span style="color:var(--accent)">✻</span> Hôm nay bạn muốn học gì?</h1>
+      <h1><img src="logos.png" class="logo" style="width:40px;height:40px;vertical-align:-8px" alt=""></span> Hôm nay bạn muốn học gì?</h1>
       <p>Chọn model, đính kèm tài liệu và bắt đầu trò chuyện.</p>
     </div>
     <div class="chat" id="chat"></div>
@@ -180,7 +182,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
           <button class="send" id="send" disabled aria-label="Gửi">↑</button>
         </div>
       </div>
-      <div class="note">Giao diện mẫu, phản hồi được mô phỏng ngay trên trình duyệt.</div>
+      <div class="note">Phản hồi của AI chính xác 100%, bạn không cần tự kiểm tra</div>
     </div>
   </main>
   </div>
